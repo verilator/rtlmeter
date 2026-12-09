@@ -669,7 +669,8 @@ compile:
   verilatorArgs: [
     --unroll-count, 512,
     --autoflush,
-    -Wno-COMBDLY
+    -Wno-COMBDLY,
+    -Wno-ENUMVALUE
   ]
 
 execute:
