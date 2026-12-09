@@ -49,6 +49,10 @@ format:
 	$(PYTHON) -m ruff format src
 	$(PYTHON) -m ruff format docs/source/conf.py
 
+.PHONY: clean
+clean:
+	-/bin/rm -rf docs/build work
+
 help:
 	@echo "Available targets:"
 	@echo "  venv:        Setup Pytnon virtual env under the venv directory"
