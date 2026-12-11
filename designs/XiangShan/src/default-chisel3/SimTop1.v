@@ -141817,12 +141817,6 @@ module IPrefetchPipe(
   assign io_prefetchReq_bits_paddr = p2_paddr;
   assign io_PIQFilterRead_req_paddr = p2_paddr;
   always @(posedge clock) begin
-    if (p0_fire) begin
-      p1_vaddr <= p0_vaddr;
-    end
-    if (p1_fire) begin
-      p2_vaddr <= p1_vaddr;
-    end
     p1_tlb_resp_miss_x1 <= io_ftqReq_req_valid & p1_ready & io_metaReadReq_ready & enableBit & ~p0_req_cancel;
     if (p1_tlb_resp_miss_x1) begin
       p1_tlb_resp_miss_r <= io_iTLBInter_resp_bits_miss;
@@ -142237,6 +142231,22 @@ module IPrefetchPipe(
       check_cond_REG_11 <= 1'h1;
     end
   end
+  // The prefetch pipe's stage addresses are reset, as XiangShan does since
+  // https://github.com/OpenXiangShan/XiangShan/pull/2843
+  always @(posedge clock or posedge reset) begin
+    if (reset) begin
+      p1_vaddr <= 39'h0;
+    end else if (p0_fire) begin
+      p1_vaddr <= p0_vaddr;
+    end
+  end
+  always @(posedge clock or posedge reset) begin
+    if (reset) begin
+      p2_vaddr <= 39'h0;
+    end else if (p1_fire) begin
+      p2_vaddr <= p1_vaddr;
+    end
+  end
 
 `ifdef RANDOMIZE_GARBAGE_ASSIGN
 `define RANDOMIZE
@@ -142458,6 +142468,12 @@ initial begin
   end
   if (reset) begin
     check_cond_REG_11 = 1'h0;
+  end
+  if (reset) begin
+    p1_vaddr = 39'h0;
+  end
+  if (reset) begin
+    p2_vaddr = 39'h0;
   end
   `endif
 end

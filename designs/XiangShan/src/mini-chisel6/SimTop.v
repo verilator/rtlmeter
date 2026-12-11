@@ -61611,8 +61611,6 @@ module IPrefetchPipe(
     end
   end
   always @(posedge clock) begin
-    if (p0_fire)
-      p1_vaddr <= p0_vaddr;
     p1_tlb_resp_miss_x1 <= p0_fire;
     if (p1_tlb_resp_miss_x1)
       p1_tlb_resp_miss_r <= io_iTLBInter_resp_bits_miss;
@@ -61639,17 +61637,29 @@ module IPrefetchPipe(
       p1_meta_valids_reg_2 <= io_metaReadResp_entryValid_2;
       p1_meta_valids_reg_3 <= io_metaReadResp_entryValid_3;
     end
-    if (p1_fire) begin
+    if (p1_fire)
       p2_paddr <=
         p1_tlb_resp_paddr_x3 ? io_iTLBInter_resp_bits_paddr_0 : p1_tlb_resp_paddr_r;
-      p2_vaddr <= p1_vaddr;
-    end
     p2_tag_match_REG <= p1_fire;
     if (p2_tag_match_REG)
       p2_tag_match_r <= _p2_tag_match_WIRE_2;
     p2_exception_REG <= p1_fire;
     if (p2_exception_REG)
       p2_exception_r <= _p2_exception_T_2;
+  end
+  // The prefetch pipe's stage addresses are reset, as XiangShan does since
+  // https://github.com/OpenXiangShan/XiangShan/pull/2843
+  always @(posedge clock or posedge reset) begin
+    if (reset) begin
+      p1_vaddr <= 39'h0;
+      p2_vaddr <= 39'h0;
+    end
+    else begin
+      if (p0_fire)
+        p1_vaddr <= p0_vaddr;
+      if (p1_fire)
+        p2_vaddr <= p1_vaddr;
+    end
   end
   `ifdef ENABLE_INITIAL_REG_
     `ifdef FIRRTL_BEFORE_INITIAL
@@ -61757,6 +61767,8 @@ module IPrefetchPipe(
         check_cond_REG_10 = 1'h0;
         fdip_prefetch_discard_by_hit_piqCounter = 64'h0;
         check_cond_REG_11 = 1'h0;
+        p1_vaddr = 39'h0;
+        p2_vaddr = 39'h0;
       end
     end
     `ifdef FIRRTL_AFTER_INITIAL
