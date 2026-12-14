@@ -41,7 +41,6 @@ def _verilate(
         cmd = [
             "verilator",
             "--cc",
-            "--main",
             "--exe",
             "--timing",
             "--quiet-stats",
@@ -81,6 +80,9 @@ def _verilate(
             cmd.append("+define+__RTLMETER_TRACE_VCD")
         elif lastTraceOption == "--trace-fst":
             cmd.append("+define+__RTLMETER_TRACE_FST")
+        # The context in __rtlmeter_main.cpp needs the thread count of the model
+        threads = ["1"] + [n for o, n in zip(cmd, cmd[1:]) if o in ("--threads", "-threads")]
+        cmd.extend(("-CFLAGS", f"-D__RTLMETER_THREADS={threads.pop()}"))
         # Run it
         if runcmd(cmd, step):
             # On successfull run, gather some metrics
