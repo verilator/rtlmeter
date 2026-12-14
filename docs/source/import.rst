@@ -161,8 +161,10 @@ standard structure RTLMeter uses. This is hopefully generic enough to
 fit most cases, but if you are facing difficulty please reach out to discuss.
 
 Most importantly, RTLMeter compiles all designs with the Verilator options
-``--cc --main --timing``. That is, the simulation driver ``main`` function is
-the builtin one provided by Verilator.
+``--cc --timing``, and its own simulation driver ``main`` function in
+``rtl/__rtlmeter_main.cpp``. This is the same as the builtin one provided by
+Verilator with ``--main``, except that it only enables tracing when ``+trace``
+is given at run time.
 
 If you are using an existing C++ wrapper of your own to drive the verilated
 model, you will need to modify your simulation environment by adding a top

@@ -116,6 +116,7 @@ class CompileDescriptor:
         self.cppSourceFiles = [
             os.path.join(self.designDir, _) for _ in gatherList("cppSourceFiles")
         ]
+        self.cppSourceFiles.append(os.path.join(CTX.rootDir, "rtl", "__rtlmeter_main.cpp"))
         # cppIncludeFiles are optional
         self.cppIncludeFiles = [
             os.path.join(self.designDir, _) for _ in gatherList("cppIncludeFiles")

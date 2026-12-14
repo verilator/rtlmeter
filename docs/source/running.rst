@@ -246,7 +246,7 @@ akin to the following:
     @@@ (2/6) OpenTitan:default - Verilate
     @@@ CWD: work/OpenTitan/default/compile-0
     @@@ LOG: work/OpenTitan/default/compile-0/_verilate/stdout.log
-    @@@ CMD: verilator --cc --main --exe --timing ... omitted ...
+    @@@ CMD: verilator --cc --exe --timing ... omitted ...
 
 You should be able to ``cd`` into the working directory (printed after CWD),
 and invoke the printed command (CMD) directly to run exactly the same command
